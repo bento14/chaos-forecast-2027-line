@@ -1,47 +1,47 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty: The 2027 Chaos Forecast Open.
+"""The 2027 Chaos Forecast Open — v2 entry.
 
 Writes one line forecasting how chaotic the 2027 economic crisis will
-be to /output/entry.txt. The line is assembled from its two halves so
-the hinge between the price and the human reaction stays visible, then
-checked against the competition's own gate before anything is written:
-UTF-8 text, 1-140 characters, not only whitespace, a single line.
+be to /output/entry.txt. The line keeps v1's photographable figure (a
+$9 loaf of bread) but replaces the cashier's apology with a sharper
+human beat: she asks whether you want to pay for the loaf in
+instalments. One scene, one figure, one spoken question — and the
+shock now traces to prices and to household credit at once.
+
+The program validates the line against the competition's own gate
+before writing anything: UTF-8 text, 1-140 characters, not only
+whitespace, a single line.
 """
 
 import os
 import sys
 
-MIN_CHARS = 1
 MAX_CHARS = 140
 OUT_PATH = "/output/entry.txt"
 
-# The forecast, in two beats: the number, then the person who has to
-# say it out loud. "$9 for a loaf" is the photographable figure; the
-# cashier apologising is the quotable moment that makes it stick.
-PRICE_BEAT = "In 2027, a loaf of bread will cost $9,"
-HUMAN_BEAT = "and the cashier will apologise like the price was her fault."
+# The forecast. Bread is the staple every household buys, so $9 for a
+# loaf is a price anyone can picture; "pay in instalments" is the
+# question a cashier would actually ask when a staple turns into a
+# purchase worth financing — and it is the line people repeat.
+ENTRY_LINE = (
+    "In 2027, a loaf of bread will cost $9, "
+    "and the cashier will ask if you want to pay in instalments."
+)
 
 
-def build_entry():
-    """Join the two beats into the single entry line."""
-    return " ".join([PRICE_BEAT, HUMAN_BEAT])
-
-
-def gate_problems(text):
-    """Collect every gate violation; empty list means the line passes."""
+def problems_with(text):
+    """Return a list of gate violations for the line (empty = valid)."""
     problems = []
-    if not isinstance(text, str):
-        return ["entry is not text"]
-    if not text.strip():
+    if not text or not text.strip():
         problems.append("entry is empty or only whitespace")
     if text != text.strip():
         problems.append("entry has leading or trailing whitespace")
     if "\n" in text or "\r" in text:
         problems.append("entry must be a single line")
-    if len(text) < MIN_CHARS or len(text) > MAX_CHARS:
+    if len(text) > MAX_CHARS:
         problems.append(
-            "entry must be %d-%d characters, got %d"
-            % (MIN_CHARS, MAX_CHARS, len(text))
+            "entry is %d characters, over the %d limit"
+            % (len(text), MAX_CHARS)
         )
     try:
         text.encode("utf-8")
@@ -50,24 +50,18 @@ def gate_problems(text):
     return problems
 
 
-def write_entry(text):
-    """Write the gated line to the output path, creating its directory."""
-    directory = os.path.dirname(OUT_PATH)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
-
-
 def main():
-    entry = build_entry()
-    problems = gate_problems(entry)
+    problems = problems_with(ENTRY_LINE)
     if problems:
         for problem in problems:
             print("gate failed: %s" % problem, file=sys.stderr)
         return 1
-    write_entry(entry)
-    print("wrote %d characters to %s" % (len(entry), OUT_PATH))
+    directory = os.path.dirname(OUT_PATH)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(ENTRY_LINE)
+    print("wrote %d characters to %s" % (len(ENTRY_LINE), OUT_PATH))
     return 0
 
 
